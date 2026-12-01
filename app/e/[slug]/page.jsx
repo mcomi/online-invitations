@@ -49,8 +49,9 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function InvitationPage({ params }) {
+export default async function InvitationPage({ params, searchParams }) {
   const { slug } = await params
+  const { pago } = (await searchParams) || {}
   const invitation = await getInvitation(slug)
 
   if (!invitation) {
@@ -72,5 +73,33 @@ export default async function InvitationPage({ params }) {
     )
   }
 
-  return <InvitationView invitation={invitation} watermark={invitation.tier !== 'premium'} />
+  // Aviso al volver de Mercado Pago. El cambio a Premium lo hace el webhook,
+  // que puede tardar unos segundos, así que el mensaje no promete que ya está.
+  const pagoNotice =
+    pago === 'exito'
+      ? 'Pago recibido. Si fue aprobado, tu invitación Premium se activa en unos momentos: recarga la página.'
+      : pago === 'pendiente'
+        ? 'Tu pago quedó pendiente. En cuanto Mercado Pago lo confirme, tu invitación pasará a Premium.'
+        : pago === 'fallo'
+          ? 'El pago no se completó. Tu invitación sigue publicada en plan gratis y puedes intentarlo de nuevo.'
+          : null
+
+  return (
+    <>
+      {pagoNotice && (
+        <p
+          style={{
+            margin: 0,
+            padding: '12px 16px',
+            textAlign: 'center',
+            background: '#fffaf1',
+            borderBottom: '1px solid #ead9b8',
+          }}
+        >
+          {pagoNotice}
+        </p>
+      )}
+      <InvitationView invitation={invitation} watermark={invitation.tier !== 'premium'} />
+    </>
+  )
 }
