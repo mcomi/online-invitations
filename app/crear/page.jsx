@@ -73,6 +73,30 @@ export default function CrearPage() {
   const [copied, setCopied] = useState(false)
   const [draftLoaded, setDraftLoaded] = useState(false)
   const [draftSavedAt, setDraftSavedAt] = useState(null)
+  const [checkoutStatus, setCheckoutStatus] = useState('idle') // idle | loading | error
+  const [checkoutError, setCheckoutError] = useState('')
+
+  async function handlePremiumCheckout() {
+    setCheckoutStatus('loading')
+    setCheckoutError('')
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: createdSlug }),
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        setCheckoutError(data.error || 'No se pudo iniciar el pago.')
+        setCheckoutStatus('error')
+        return
+      }
+      window.location.href = data.checkoutUrl
+    } catch {
+      setCheckoutError('No hay conexión. Revisa tu internet e intenta de nuevo.')
+      setCheckoutStatus('error')
+    }
+  }
 
   // Borrador real: se guarda en este navegador a cada cambio y se recupera al
   // volver. Antes el pie decía "Guardado automáticamente" sin guardar nada.
@@ -198,6 +222,24 @@ export default function CrearPage() {
             <Link className="button ghost" href="/crear">
               Crear otra
             </Link>
+          </div>
+          <div className="builder2-publish-card" style={{ marginTop: 24 }}>
+            <div className="builder2-publish-details">
+              <strong>¿La quieres Premium?</strong>
+              <span>
+                Pago único de $199 MXN · sin marca de agua · vigencia extendida a 6 meses. Se paga con Mercado Pago
+                y se activa en cuanto se confirma el pago.
+              </span>
+              {checkoutError && <p className="builder2-error-banner">{checkoutError}</p>}
+              <button
+                type="button"
+                className="button"
+                onClick={handlePremiumCheckout}
+                disabled={checkoutStatus === 'loading'}
+              >
+                {checkoutStatus === 'loading' ? 'Abriendo el pago…' : 'Pasar a Premium — $199 MXN'}
+              </button>
+            </div>
           </div>
         </div>
       </main>

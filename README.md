@@ -69,12 +69,8 @@ Hecho en la Fase 0 (nov 2026, rama `fase-0`):
 
 Pendiente:
 
-- **Pagos**: todo se crea en plan gratis (con marca de agua, 15 días de
-  vigencia). El campo `tier` ya existe en el modelo — falta conectar
-  Mercado Pago/Conekta para que una invitación pueda pasar a `premium`, y
-  que solo el webhook pueda hacer ese cambio.
-- **Fotos**: por ahora se pegan URLs de imágenes ya subidas a algún lado.
-  Subir archivos directamente requeriría Supabase Storage o Cloudinary.
+- **Subida de fotos**: por ahora se pegan URLs de imágenes ya subidas a algún
+  lado. Subir archivos directamente requeriría Supabase Storage o Cloudinary.
 - **Baja real**: hoy la invitación vencida deja de *mostrarse* (chequeo de
   fecha en cada request), pero el registro sigue en la base. Borrarlo de
   verdad después de un tiempo es un Vercel Cron Job — no es necesario para
@@ -82,3 +78,20 @@ Pendiente:
 - **Subdominio real** (`slug.tuapp.com`): con el Platforms Starter Kit de
   Vercel, una vez que valga la pena la complejidad extra de DNS/SSL por
   cliente (ver el análisis de viabilidad).
+
+## Pagos (Fase 1, rama `fase-1`)
+
+El Premium es un pago único de $199 MXN por invitación (cambia con
+`PREMIUM_PRICE_MXN`) cobrado con Mercado Pago Checkout Pro:
+
+1. Al publicar una invitación, la pantalla de éxito ofrece "Pasar a Premium".
+2. `POST /api/checkout` crea la preferencia y devuelve el link de pago.
+3. Mercado Pago avisa a `POST /api/webhooks/mercadopago`; se verifica la
+   firma con la clave secreta, se consulta el pago y solo si está aprobado
+   la invitación pasa a premium (sin marca de agua, vigencia de 180 días).
+4. El usuario vuelve a `/e/<slug>?pago=exito|pendiente|fallo` y ve un aviso.
+
+Variables necesarias: `MERCADOPAGO_ACCESS_TOKEN`,
+`MERCADOPAGO_WEBHOOK_SECRET` (ver `.env.example`). Sin ellas el checkout
+responde 503 y todo sigue siendo gratis. Para probar sin cobrar de verdad,
+usa las credenciales de prueba de Mercado Pago y su tarjeta de prueba.
