@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -10,7 +10,6 @@ import {
   Link2,
   MapPin,
   Sparkles,
-  WandSparkles,
 } from 'lucide-react'
 import { slugify } from '@/lib/slug'
 import '@/components/CrearBuilder.css'
@@ -29,6 +28,8 @@ const STEPS = [
   { title: 'Tu estilo', detail: 'Plantilla, fotos y detalles' },
   { title: 'Publicar', detail: 'RSVP y privacidad' },
 ]
+
+const DRAFT_KEY = 'invita-draft-v1'
 
 const initialForm = {
   eventType: '',
@@ -70,9 +71,37 @@ export default function CrearPage() {
   const [error, setError] = useState('')
   const [createdSlug, setCreatedSlug] = useState('')
   const [copied, setCopied] = useState(false)
+  const [draftLoaded, setDraftLoaded] = useState(false)
+  const [draftSavedAt, setDraftSavedAt] = useState(null)
+
+  // Borrador real: se guarda en este navegador a cada cambio y se recupera al
+  // volver. Antes el pie decía "Guardado automáticamente" sin guardar nada.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY)
+      if (raw) {
+        const draft = JSON.parse(raw)
+        if (draft && typeof draft === 'object') {
+          setForm((prev) => ({ ...prev, ...draft }))
+        }
+      }
+    } catch {
+      // Borrador corrupto o sin acceso: se empieza de cero.
+    }
+    setDraftLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (!draftLoaded) return
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(form))
+      setDraftSavedAt(new Date())
+    } catch {
+      // Sin espacio o sin acceso: el formulario sigue funcionando.
+    }
+  }, [form, draftLoaded])
 
   const slugPreview = useMemo(() => slugify(form.slug || form.names || ''), [form.slug, form.names])
-  const isPremium = form.tier === 'premium'
 
   function update(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -104,7 +133,12 @@ export default function CrearPage() {
 
     const payload = {
       ...form,
-      eventDate: form.eventDate ? `${form.eventDate}:00-06:00` : '',
+      // La fecha se manda en ISO a partir de la hora local del navegador, no
+      // con -06:00 fijo: un evento fuera de CDMX quedaba con la hora movida.
+      eventDate: form.eventDate ? new Date(form.eventDate).toISOString() : '',
+      // El Premium aún no se puede pagar: el servidor lo fuerza a gratis, y
+      // aquí tampoco se manda otra cosa.
+      tier: 'free',
       photos: form.photos.filter((photo) => photo.src.trim()),
     }
 
@@ -124,6 +158,11 @@ export default function CrearPage() {
 
       setCreatedSlug(data.slug)
       setStatus('success')
+      try {
+        window.localStorage.removeItem(DRAFT_KEY)
+      } catch {
+        // No pasa nada si no se pudo borrar el borrador.
+      }
     } catch {
       setError('No hay conexión. Revisa tu internet e intenta de nuevo.')
       setStatus('error')
@@ -166,7 +205,7 @@ export default function CrearPage() {
   }
 
   return (
-    <main className={`builder2 ${isPremium ? 'builder2-premium' : ''}`}>
+    <main className="builder2">
       <aside className="builder2-side">
         <Link className="builder2-brand" href="/">
           <span>✦</span> Invita
@@ -216,29 +255,14 @@ export default function CrearPage() {
             </div>
             <div className="plan-choice">
               <span>Publicar como</span>
-              <button type="button" className={!isPremium ? 'active' : ''} onClick={() => update('tier', 'free')}>
+              <button type="button" className="active">
                 Gratis
               </button>
-              <button
-                type="button"
-                className={isPremium ? 'active premium' : ''}
-                onClick={() => update('tier', 'premium')}
-              >
-                Premium <em>PRO</em>
+              <button type="button" className="premium" disabled title="El plan Premium con pago llegará pronto">
+                Premium <em>Próximamente</em>
               </button>
             </div>
           </header>
-
-          {isPremium && (
-            <div className="upgrade-banner">
-              <WandSparkles />
-              <div>
-                <strong>Estás creando una experiencia Premium</strong>
-                <span>Sin marca de agua · vigencia extendida a 6 meses</span>
-              </div>
-              <small>Próximamente</small>
-            </div>
-          )}
 
           {error && <p className="builder2-error-banner">{error}</p>}
 
@@ -275,7 +299,7 @@ export default function CrearPage() {
                       required
                     />
                   </Field>
-                  <Field label="Fecha y hora del evento" hint="Hora local de Ciudad de México (UTC-6)">
+                  <Field label="Fecha y hora del evento" hint="Hora local de tu ciudad">
                     <input
                       type="datetime-local"
                       value={form.eventDate}
@@ -500,18 +524,14 @@ export default function CrearPage() {
                   </div>
                 </div>
 
-                <div className={`watermark-choice ${isPremium ? 'premium-choice' : ''}`}>
+                <div className="watermark-choice">
                   <Sparkles />
                   <div>
-                    <strong>{isPremium ? 'Experiencia Premium activada' : 'Plan gratuito'}</strong>
-                    <span>
-                      {isPremium
-                        ? 'Tu invitación se publica sin marca de agua y con vigencia extendida.'
-                        : 'Incluye una firma discreta de Invita al final de tu invitación.'}
-                    </span>
+                    <strong>Plan gratuito</strong>
+                    <span>Incluye una firma discreta de Invita al final de tu invitación.</span>
                   </div>
-                  <button type="button" onClick={() => update('tier', isPremium ? 'free' : 'premium')}>
-                    {isPremium ? 'Cambiar a Gratis' : 'Ver Premium'}
+                  <button type="button" disabled title="El plan Premium con pago llegará pronto">
+                    Premium próximamente
                   </button>
                 </div>
               </section>
@@ -522,7 +542,11 @@ export default function CrearPage() {
             <button className="back" type="button" onClick={goBack} disabled={step === 0}>
               <ArrowLeft /> Atrás
             </button>
-            <span>Guardado automáticamente</span>
+            <span>
+              {draftSavedAt
+                ? `Borrador guardado en este navegador · ${draftSavedAt.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`
+                : 'Tu borrador se guarda en este navegador'}
+            </span>
             {step < STEPS.length - 1 ? (
               <button className="next" type="button" onClick={goNext}>
                 Continuar <ArrowRight />

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, Check, ChevronRight, Gift, Heart, MapPin, MessageCircle, Sparkles, Users, Zap } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronRight, Gift, Heart, MapPin, MessageCircle, Sparkles, Zap } from 'lucide-react'
 
 const FEATURES = [
   { icon: Zap, title: 'Lista en minutos', text: 'Elige un diseño, personalízalo y comparte.' },
@@ -72,13 +72,6 @@ function PhonePreview() {
           </button>
         </div>
       </div>
-      <div className="landing2-floating-note landing2-note-bottom">
-        <Users />
-        <span>
-          <b>89 invitados</b>
-          <small>ya confirmaron</small>
-        </span>
-      </div>
     </div>
   )
 }
@@ -91,7 +84,7 @@ export default function HomePage() {
   return (
     <div className="landing2">
       <div className="landing2-announcement">
-        <Sparkles /> Más de 12,400 invitaciones creadas este año · empieza gratis, sin tarjeta
+        <Sparkles /> Empieza gratis, sin tarjeta
       </div>
 
       <nav className="landing2-nav shell">
@@ -99,7 +92,6 @@ export default function HomePage() {
         <div className="landing2-nav-links">
           <a href="#como-funciona">Cómo funciona</a>
           <a href="#plantillas">Plantillas</a>
-          <a href="#precios">Precios</a>
         </div>
         <Link className="btn2 btn2-dark" href="/crear">
           Crear invitación <ArrowUpRight />
@@ -109,9 +101,6 @@ export default function HomePage() {
       <main>
         <section className="landing2-hero shell">
           <div className="landing2-hero-copy">
-            <div className="landing2-rating">
-              <span>★★★★★</span> 4.9/5 · Miles de invitaciones creadas
-            </div>
             <h1>
               Haz que tu día
               <br />
@@ -132,21 +121,19 @@ export default function HomePage() {
             <div className="landing2-hero-stats">
               <div>
                 <strong>
-                  12.4K<em>+</em>
+                  3<em>+</em>
                 </strong>
-                <small>invitaciones creadas</small>
-              </div>
-              <div>
-                <strong>
-                  4.9<em>★</em>
-                </strong>
-                <small>calificación promedio</small>
+                <small>plantillas para elegir</small>
               </div>
               <div>
                 <strong>
                   5 <em>min</em>
                 </strong>
                 <small>para tenerla lista</small>
+              </div>
+              <div>
+                <strong>Sin tarjeta</strong>
+                <small>para empezar</small>
               </div>
             </div>
           </div>
@@ -247,7 +234,7 @@ export default function HomePage() {
                 <div className="landing2-step-number">03</div>
                 <div>
                   <h3>Disfruta cada confirmación</h3>
-                  <p>Ve tu lista de invitados actualizarse en tiempo real.</p>
+                  <p>Recibe cada confirmación directamente en tu WhatsApp.</p>
                 </div>
                 <div className="landing2-mini-visual landing2-confirmations">
                   <b>✓</b>
@@ -280,24 +267,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="landing2-testimonial">
-          <div className="shell landing2-testimonial-inner">
-            <div className="landing2-stars">★★★★★</div>
-            <blockquote>
-              &ldquo;En solo 5 minutos pude crear una invitación hermosa. Todos mis invitados quedaron
-              encantados.&rdquo;
-            </blockquote>
-            <div className="landing2-person">
-              <span>FR</span>
-              <div>
-                <b>Fernanda Rocha</b>
-                <small>Mamá de Regina</small>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="landing2-cta" id="precios">
+        <section className="landing2-cta">
           <div className="shell">
             <Heart />
             <SectionKicker>HAZLO MEMORABLE</SectionKicker>

@@ -1,7 +1,21 @@
 import { notFound } from 'next/navigation'
 import { getInvitation } from '@/lib/store'
+import { getSiteUrl } from '@/lib/site'
 import InvitationView from '@/components/InvitationView'
 import StatusNotice from '@/components/StatusNotice'
+
+const siteUrl = getSiteUrl()
+
+function absolutePhotoUrl(src) {
+  if (!src) return null
+  if (src.startsWith('/')) return `${siteUrl}${src}`
+  try {
+    const url = new URL(src)
+    return url.protocol === 'https:' ? url.toString() : null
+  } catch {
+    return null
+  }
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params
@@ -9,9 +23,29 @@ export async function generateMetadata({ params }) {
   if (!invitation) {
     return { title: 'Invitación no encontrada' }
   }
+  const title = `${invitation.eventType} de ${invitation.names}`
+  const description = invitation.welcome
+  // La primera foto sirve de vista previa al compartir por WhatsApp; sin
+  // ella el link se ve pelón. Si no hay foto válida, no se manda imagen.
+  const ogImage = absolutePhotoUrl(invitation.photos?.[0]?.src)
+  const images = ogImage ? [{ url: ogImage, alt: title }] : []
   return {
-    title: `${invitation.eventType} de ${invitation.names}`,
-    description: invitation.welcome,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: 'es_MX',
+      url: `${siteUrl}/e/${slug}`,
+      images,
+    },
+    twitter: {
+      card: images.length > 0 ? 'summary_large_image' : 'summary',
+      title,
+      description,
+      images: images.map((image) => image.url),
+    },
   }
 }
 
