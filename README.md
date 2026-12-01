@@ -51,9 +51,28 @@ npm run start
 
 ## Qué falta (siguientes pasos del roadmap)
 
+Hecho en la Fase 0 (nov 2026, rama `fase-0`):
+
+- **Premium cerrado**: el servidor fuerza `tier: 'free'` hasta que exista el
+  cobro; el formulario ya no permite elegir Premium.
+- **Abuso**: rate limit (10/hora por IP), límite de 100 KB por request,
+  longitudes máximas en los campos y fotos solo `https://` o rutas locales.
+- **Privacidad**: se quitó la política RLS de lectura pública; solo el
+  servidor con la service role key accede a la tabla.
+- **Compartir por WhatsApp**: cada invitación genera sus tags Open Graph
+  (título, descripción e imagen de la primera foto).
+- **Landing honesta**: sin cifras ni testimonios inventados y sin link a
+  precios inexistentes.
+- **Borrador real**: el formulario se guarda en localStorage y se recupera al
+  volver; la fecha usa la zona horaria del navegador, no `-06:00` fijo.
+- **SEO básico**: `sitemap.xml` y `robots.txt` generados por Next.js.
+
+Pendiente:
+
 - **Pagos**: todo se crea en plan gratis (con marca de agua, 15 días de
   vigencia). El campo `tier` ya existe en el modelo — falta conectar
-  Mercado Pago/Conekta para que una invitación pueda pasar a `premium`.
+  Mercado Pago/Conekta para que una invitación pueda pasar a `premium`, y
+  que solo el webhook pueda hacer ese cambio.
 - **Fotos**: por ahora se pegan URLs de imágenes ya subidas a algún lado.
   Subir archivos directamente requeriría Supabase Storage o Cloudinary.
 - **Baja real**: hoy la invitación vencida deja de *mostrarse* (chequeo de

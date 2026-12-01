@@ -1,6 +1,8 @@
 import './globals.css'
+import { getSiteUrl } from '@/lib/site'
 
 export const metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: 'Invitaciones digitales — crea la tuya en minutos',
     template: '%s',

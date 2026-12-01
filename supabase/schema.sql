@@ -24,12 +24,10 @@ create table if not exists invitations (
 
 create index if not exists invitations_expires_at_idx on invitations (expires_at);
 
--- La app siempre lee/escribe con la service role key desde el servidor
--- (nunca desde el navegador), así que RLS no es estrictamente necesario para
--- que funcione hoy — pero se deja activado con una política de solo lectura
--- pública por si en el futuro se agrega algún acceso directo desde el cliente.
+-- La app solo lee/escribe con la service role key desde el servidor
+-- (nunca desde el navegador), así que no hay ninguna política que permita
+-- leer la tabla desde el cliente: RLS queda activado y sin políticas, es
+-- decir, denegado por defecto. La política pública de lectura que había
+-- antes exponía todos los registros —incluidos los teléfonos de RSVP— a
+-- cualquiera con la anon key.
 alter table invitations enable row level security;
-
-create policy "invitations are publicly readable"
-  on invitations for select
-  using (true);
